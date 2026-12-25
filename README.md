@@ -8,25 +8,23 @@
 > Budget-Overrun Incidents, with an Affine-Typed Rust Mitigation as a Case
 > Study*, arXiv:2606.04056 [cs.SE], 2026. <https://arxiv.org/abs/2606.04056>
 
-Primary artifact for the paper: the **empirical catalog** of LLM-agent
-budget-overrun incidents and **`token-budgets`**, a small Rust crate that makes
-budget misuse a *compile error* rather than a runtime hazard.
+Primary artifact for the paper: the **empirical catalog** of LLM-agent budget-overrun
+incidents, and **`token-budgets`**, a small Rust crate that makes budget misuse a *compile error*.
 
 ## The problem
 
-LLM-agent budget overruns are a documented production failure class — a single
-retry loop can spend thousands of dollars before an operator notices. The
-in-process integrity properties that would prevent it (no aliasing, no
-double-spend, no use-after-delegation of a cost-bearing value) are usually
-enforced, if at all, by ad-hoc wrappers rather than by the type system.
+LLM agents sometimes spend more than they are allowed to. A single retry loop can spend
+thousands of dollars before an operator notices. Three rules would prevent this inside a
+process: no aliasing, no double-spend, and no use of a budget after it is delegated. These rules
+are usually enforced by custom wrappers, if at all, and not by the type system.
 
 ## The empirical contribution
 
 A catalog of **63 confirmed production incidents** from **21 orchestration
 frameworks** (2023–2026), each backed by a quoted GitHub issue and, where
-reported, a dollar loss — organized into an **eight-cluster failure taxonomy**
-(inter-rater Cohen's kappa = 0.837, N = 113), plus **47 supplementary
-structural entries** (110 catalog rows total).
+reported, a dollar loss. They are grouped into an **eight-cluster failure taxonomy** (inter-rater
+Cohen's kappa = 0.837, N = 113). There are also **47 supplementary structural entries**, so the
+catalog has 110 rows.
 
 | Cluster | Count |
 | --- | --- |
@@ -51,10 +49,8 @@ operationalizes **affine ownership** for a cost-bearing `Budget` value:
 - double-spending it, or
 - using it after delegating it
 
-are **compile errors**, caught by the borrow checker, not runtime hazards an
-operator has to remember to avoid. The dollar cap itself is runtime arithmetic
-under an estimator assumption; the affine layer is what makes that arithmetic
-**non-bypassable**.
+are **compile errors**, caught by the borrow checker. The dollar cap itself is runtime arithmetic
+under an estimator assumption. The affine layer makes that arithmetic **non-bypassable**.
 
 ### What the evaluation shows
 
@@ -106,9 +102,9 @@ RUSTFLAGS="--cfg loom" cargo test --release --features system-authority \
 
 ## Reproducing the paper
 
-`reproduce.sh` is the single entry point. It clones the companion repos see Related repos, audits
-the artifact-level claims, builds the formal proofs, and runs the offline
-benchmarks; live-API cells are opt-in.
+`reproduce.sh` is the single entry point. It clones the companion repositories (see [Related
+repos](#related-repos)), audits the claims, builds the formal proofs and runs the offline
+benchmarks. Live-API cells are opt-in.
 
 ```bash
 ./reproduce.sh                  # offline replication (~10 min, no API keys)
@@ -116,9 +112,9 @@ benchmarks; live-API cells are opt-in.
 ./reproduce.sh --formal-only    # only the formal proofs (~5 min)
 ```
 
-Requirements: `git`, `python3.11+`, `rustc 1.95` (pinned), and — for the formal
-layer — Coq 8.18 with Iris/stdpp (and a built lambda-rust for the RustBelt tier;
-see `token-budgets-formals/coq/README.md`). Set `ANTHROPIC_API_KEY` and
+Requirements: `git`, `python3.11+`, and `rustc 1.95` (pinned). The formal layer also needs
+Coq 8.18 with Iris/stdpp, and a built lambda-rust for the RustBelt tier (see
+`token-budgets-formals/coq/README.md`). Set `ANTHROPIC_API_KEY` and
 `OPENAI_API_KEY` for `--with-live`.
 
 ## Related repos
@@ -127,12 +123,12 @@ The end-to-end reproduction (catalog audit, formal proofs, microbenchmarks,
 live-API replication) is driven by `reproduce.sh`. The artifact spans several
 repositories:
 
-- [`token-budgets-formals`](https://github.com/sajjadanwar0/token-budgets-formals) — Coq / Dafny / Verus mechanization + inter-rater reliability
-- [`token-budgets-experiments`](https://github.com/sajjadanwar0/token-budgets-experiments) — estimator validation, over-reservation, multi-runtime sweeps
-- [`token-budgets-python`](https://github.com/sajjadanwar0/token-budgets-python) — Python `token_budgets` package
-- [`token-budgets-baseline`](https://github.com/sajjadanwar0/token-budgets-baseline) — baseline/control implementations
-- [`token-budgets-extensions`](https://github.com/sajjadanwar0/token-budgets-extensions) — framework adapters / capability catalog
-- [`token-budgets-rig`](https://github.com/sajjadanwar0/token-budgets-rig) — N=1 deployment case study (Rig + AutoAgents)
+- [`token-budgets-formals`](https://github.com/sajjadanwar0/token-budgets-formals): Coq / Dafny / Verus mechanization + inter-rater reliability
+- [`token-budgets-experiments`](https://github.com/sajjadanwar0/token-budgets-experiments): estimator validation, over-reservation, multi-runtime sweeps
+- [`token-budgets-python`](https://github.com/sajjadanwar0/token-budgets-python): Python `token_budgets` package
+- [`token-budgets-baseline`](https://github.com/sajjadanwar0/token-budgets-baseline): baseline/control implementations
+- [`token-budgets-extensions`](https://github.com/sajjadanwar0/token-budgets-extensions): framework adapters / capability catalog
+- [`token-budgets-rig`](https://github.com/sajjadanwar0/token-budgets-rig): N=1 deployment case study (Rig + AutoAgents)
 
 ## Citation
 
@@ -168,4 +164,5 @@ either IRR re-annotation), please also cite the Hugging Face dataset:
 
 ## License
 
-Paper: CC BY 4.0 (arXiv). Code: see the repository `LICENSE` file.
+Paper: CC BY 4.0 (arXiv). Code: MIT or Apache 2.0, at your choice. See `LICENSE-MIT` and
+`LICENSE-APACHE`.
